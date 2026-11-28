@@ -43,7 +43,6 @@ public class AuthServiceImpl implements AuthService {
             throw new RuntimeException("Số điện thoại đã được sử dụng!");
         }
 
-        // Tạo User khớp đầy đủ các cột trong bảng users
         UserEntity user = UserEntity.builder()
                 .username(request.username())
                 .password(passwordEncoder.encode(request.password()))
@@ -59,12 +58,11 @@ public class AuthServiceImpl implements AuthService {
 
         UserEntity savedUser = userRepository.save(user);
 
-        // Tạo Account khớp với bảng account (account_number 12 số)
         AccountEntity account = AccountEntity.builder()
                 .user(savedUser)
                 .accountNumber(generateUniqueAccountNumber())
                 .balance(BigDecimal.ZERO)
-                .status(UserStatus.ACTIVE) // Hoặc AccountStatus.ACTIVE tùy enum trong Entity của bạn
+                .status(UserStatus.ACTIVE)
                 .build();
 
         accountRepository.save(account);

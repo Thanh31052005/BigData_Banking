@@ -114,5 +114,4 @@ public class JwtServiceImpl implements JwtService {
         byte[] hash = mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
         return base64UrlEncode(hash);
     }
-
 }

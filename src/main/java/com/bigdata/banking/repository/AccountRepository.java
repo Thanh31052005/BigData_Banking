@@ -11,4 +11,6 @@ import com.bigdata.banking.entity.AccountEntity;
 public interface AccountRepository extends JpaRepository<AccountEntity, Long> {
     Optional<AccountEntity> findByAccountNumber(String accountNumber);
     boolean existsByAccountNumber(String accountNumber);
+
+    Optional<AccountEntity> findByUserUsername(String username);
 }
