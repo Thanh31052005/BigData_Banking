@@ -1,0 +1,32 @@
+name: Spring Boot CI (Maven)
+
+on:
+  push:
+    branches: [ "main", "develop" ] 
+  pull_request:
+    branches: [ "main" ]            
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Clone source code
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Set up envirment for project (JDK version)
+      - name: Set up JDK 21 
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven # caching maven build to optimilize time for  next time run CI
+
+      # 3. assign permission for mvnw run
+      - name: Grant execute permission for mvnw
+        run: chmod +x mvnw
+
+      # 4. run build and test unit with maven
+      - name: Build and Test with Maven
+        run: ./mvnw clean verify
