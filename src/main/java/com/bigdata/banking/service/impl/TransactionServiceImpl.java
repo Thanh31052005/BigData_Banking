@@ -3,6 +3,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,19 +12,25 @@ import org.springframework.transaction.annotation.Transactional;
 import com.bigdata.banking.dto.request.TransactionDepositRequest;
 import com.bigdata.banking.dto.request.TransactionTransferRequest;
 import com.bigdata.banking.dto.response.TransactionDepositResponse;
+import com.bigdata.banking.dto.response.TransactionHistoryResponse;
 import com.bigdata.banking.dto.response.TransactionTransferResponse;
 import com.bigdata.banking.entity.AccountEntity;
+import com.bigdata.banking.entity.TransactionEntity;
 import com.bigdata.banking.enums.TransactionStatus;
+import com.bigdata.banking.enums.TransactionType;
 import com.bigdata.banking.repository.AccountRepository;
+import com.bigdata.banking.repository.TransactionRepository;
 import com.bigdata.banking.service.TransactionService;
 
 @Service 
 public class TransactionServiceImpl implements TransactionService {
 
     private final AccountRepository accountRepository;
+    private final TransactionRepository transactionRepository;
 
-    TransactionServiceImpl(AccountRepository accountRepository) {
+    TransactionServiceImpl(AccountRepository accountRepository, TransactionRepository transactionRepository) {
         this.accountRepository = accountRepository;
+        this.transactionRepository = transactionRepository;
     }
 
     @Override
@@ -72,6 +80,18 @@ public class TransactionServiceImpl implements TransactionService {
 
         String transferCode = UUID.randomUUID().toString();
 
+        TransactionEntity transactionEntity = TransactionEntity.builder()
+        .transactionCode(transferCode)
+        .fromAccount(fromAccount)
+        .toAccount(toAccount)
+        .amount(req.amount())
+        .type(TransactionType.TRANSFER)
+        .status(TransactionStatus.SUCCESS)
+        .description(req.description())
+        .build();
+
+        transactionRepository.save(transactionEntity);
+        
         return new TransactionTransferResponse(
             TransactionStatus.SUCCESS,
             transferCode,
@@ -81,5 +101,30 @@ public class TransactionServiceImpl implements TransactionService {
             req.amount(),
             req.description()
         );
+    }
+
+    @Override 
+    public Page<TransactionHistoryResponse> getTransactionHistory (String username, Pageable pageablge){
+        AccountEntity account = accountRepository.findByUserUsername(username)
+            .orElseThrow(() -> new RuntimeException("Tài khoản hiện tại không hợp lệ!"));
+
+        Page<TransactionEntity> transactionPage = transactionRepository.findHistoryByAccountNumber(account.getAccountNumber(), pageablge);
+
+        return transactionPage.map(tx -> {
+            String fromAcc = tx.getFromAccount() != null ? tx.getFromAccount().getAccountNumber() : null;
+            String toAcc = tx.getToAccount() != null ? tx.getToAccount().getAccountNumber() : null;
+
+            String direction = account.getAccountNumber().equals(toAcc) ? "IN" : "OUT";
+
+            return new TransactionHistoryResponse(
+                tx.getId(),
+                direction,
+                fromAcc,
+                toAcc,
+                tx.getAmount(),
+                tx.getStatus(),
+                tx.getCreatedAt()
+            );
+        }); 
     }
 }
