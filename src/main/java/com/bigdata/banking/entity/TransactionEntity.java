@@ -59,7 +59,9 @@ public class TransactionEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    private String description;
+    @Column (name = "description", updatable = false)
+    @Builder.Default
+    private String description = "";
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
