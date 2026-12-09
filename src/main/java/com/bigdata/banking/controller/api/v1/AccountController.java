@@ -26,7 +26,7 @@ public class AccountController {
     public ResponseEntity<AccountResponse> getMyAccount(Authentication authentication) {
         String username = authentication.getName();
         AccountResponse response = accountService.getMyAccount(username);
-        return ResponseEntity.ok(response);
+        return response == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(response);
     }
 
     @GetMapping("/lookup")

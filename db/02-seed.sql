@@ -6,7 +6,7 @@
 -- ============================================================================
 
 -- Password & PIN mẫu (BCrypt hash cho '123456')
--- Hash: $2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy
+-- Hash: $2a$10$NrmuTAih.hHxIxamHoXwF.omYndDg18uJsSykxixwnMKWIJy/X1y.
 
 -- 1. SEED USERS (20 dòng)
 INSERT INTO users (id, username, password, full_name, email, phone, role, status, created_at, transfer_pin, pin_fail_count, transfer_locked) VALUES
@@ -87,3 +87,11 @@ INSERT INTO transactions (id, transaction_code, from_account_id, to_account_id, 
 SELECT setval(pg_get_serial_sequence('users', 'id'),        (SELECT MAX(id) FROM users));
 SELECT setval(pg_get_serial_sequence('account', 'id'),      (SELECT MAX(id) FROM account));
 SELECT setval(pg_get_serial_sequence('transactions', 'id'), (SELECT MAX(id) FROM transactions));
+
+UPDATE users
+SET password = '$2a$10$NrmuTAih.hHxIxamHoXwF.omYndDg18uJsSykxixwnMKWIJy/X1y.'
+WHERE id BETWEEN 1 AND 20;
+
+UPDATE users
+SET transfer_pin = '$2a$10$NrmuTAih.hHxIxamHoXwF.omYndDg18uJsSykxixwnMKWIJy/X1y.'
+WHERE id BETWEEN 2 AND 20;

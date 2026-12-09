@@ -4,8 +4,10 @@ import java.math.BigDecimal;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.bigdata.banking.dto.request.LoginRequest;
 import com.bigdata.banking.dto.request.RegisterRequest;
@@ -34,13 +36,13 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByUsername(request.username())) {
-            throw new RuntimeException("Username đã tồn tại!");
+            throw new IllegalArgumentException("Username đã tồn tại!");
         }
         if (userRepository.existsByEmail(request.email())) {
-            throw new RuntimeException("Email đã được sử dụng!");
+            throw new IllegalArgumentException("Email đã được sử dụng!");
         }
         if (userRepository.existsByPhone(request.phone())) {
-            throw new RuntimeException("Số điện thoại đã được sử dụng!");
+            throw new IllegalArgumentException("Số điện thoại đã được sử dụng!");
         }
 
         UserEntity user = UserEntity.builder()
@@ -74,14 +76,14 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public AuthResponse login(LoginRequest request) {
         UserEntity user = userRepository.findByUsername(request.username())
-                .orElseThrow(() -> new RuntimeException("Tài khoản hoặc mật khẩu không chính xác!"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Tài khoản hoặc mật khẩu không chính xác!"));
 
         if (user.getStatus() == UserStatus.LOCKED) {
-            throw new RuntimeException("Tài khoản của bạn đã bị khóa!");
+            throw new ResponseStatusException(HttpStatus.LOCKED, "Tài khoản của bạn đã bị khóa!");
         }
 
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-            throw new RuntimeException("Tài khoản hoặc mật khẩu không chính xác!");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Tài khoản hoặc mật khẩu không chính xác!");
         }
 
         String token = jwtService.generateToken(user.getUsername(), user.getRole().name());

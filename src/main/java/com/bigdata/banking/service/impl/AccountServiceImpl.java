@@ -18,8 +18,8 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public AccountResponse getMyAccount(String username) {
-        AccountEntity account = accountRepository.findByUserUsername(username)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản ngân hàng cho người dùng: " + username));
+        AccountEntity account = accountRepository.findByUserUsername(username).orElse(null);
+        if (account == null) return null;
 
         return new AccountResponse(
                 account.getId(),
@@ -35,7 +35,7 @@ public class AccountServiceImpl implements AccountService {
     @Override 
     public AccountLookupResponse getFullNameByAccountNumber(String accountNumber){
         AccountEntity account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() ->  new RuntimeException("Số tài khoản không tồn tại"));
+            .orElseThrow(() -> new IllegalArgumentException("Số tài khoản không tồn tại"));
 
         return new AccountLookupResponse(
             account.getAccountNumber(),

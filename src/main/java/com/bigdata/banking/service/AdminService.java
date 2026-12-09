@@ -2,12 +2,14 @@ package com.bigdata.banking.service;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
+import com.bigdata.banking.dto.response.AdminStatsResponse;
+import com.bigdata.banking.dto.request.AdminUserStatusRequest;
 
 import com.bigdata.banking.dto.response.UserListResponse;
 
-@Service 
 public interface AdminService {
-    
-    Page<UserListResponse> getUserList (Pageable pageable);
+    Page<UserListResponse> getUserList(String query, Pageable pageable);
+    void unlockTransfer(long userId);
+    void updateUserStatus(long userId, AdminUserStatusRequest request);
+    AdminStatsResponse getStats();
 }

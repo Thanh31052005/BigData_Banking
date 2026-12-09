@@ -6,5 +6,6 @@ public record TransactionTransferRequest(
     String fromAccountNumber,
     String toAccountNumber,
     BigDecimal amount,
-    String description
+    String description,
+    String transferPin
 ) {}

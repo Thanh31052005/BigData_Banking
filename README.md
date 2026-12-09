@@ -7,6 +7,45 @@
 [![Maven](https://img.shields.io/badge/Maven-3.6+-blue?logo=maven)](https://maven.apache.org)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
+## Big Data AML Dashboard
+
+The current application uses Spring Boot, PostgreSQL, and the React/Vite frontend in `../BigData_Banking_FE`. Admin endpoints are protected by the `ADMIN` JWT authority. There is no Spark or Neo4j job/container in this workspace, so PageRank currently runs locally over completed PostgreSQL transactions and persists its account scores in `aml_node_analysis`.
+
+### API
+
+All routes use the `/api/v1` prefix.
+
+| Method | Endpoint | Access |
+|---|---|---|
+| `POST` | `/auth/register`, `/auth/login` | Public |
+| `GET` | `/users/me` | Authenticated |
+| `POST` | `/users/transfer-pin` | Authenticated |
+| `GET` | `/account/me` | Authenticated; `204` when the user has no bank account |
+| `GET` | `/account/lookup?accountNumber=...` | Public |
+| `POST` | `/transaction/deposit`, `/transaction/transfer` | `USER` |
+| `GET` | `/transaction/history` | `USER` |
+| `GET` | `/admin/users?query=...&page=0&size=10` | `ADMIN` |
+| `PATCH` | `/admin/users/{userId}/unlock-transfer` | `ADMIN` |
+| `PATCH` | `/admin/users/{userId}/status` | `ADMIN` |
+| `GET` | `/admin/stats` | `ADMIN` |
+| `POST` | `/admin/aml/simulate` | `ADMIN` |
+| `POST` | `/admin/aml/run-pagerank` | `ADMIN` |
+| `GET` | `/admin/aml/top-nodes?limit=20` | `ADMIN` |
+| `GET` | `/admin/aml/graph?topN=5&depth=2` | `ADMIN` |
+
+### Run the Demo
+
+1. Start PostgreSQL with `docker compose up -d postgres`.
+2. Start the backend with `./mvnw spring-boot:run`.
+3. In `BigData_Banking_FE`, run `npm install` and `npm run dev`.
+4. On a fresh database initialized from `db/02-seed.sql`, sign in as `admin` / `123456`. Seed users also use password `123456` and transfer PIN `123456`.
+5. As a `USER`, register or sign in, deposit test funds, look up a recipient account, transfer with the 4-6 digit PIN, then review transaction history.
+6. As `admin`, open `/admin`, generate normal and laundering-pattern transactions, run PageRank, then inspect the ranking and graph. Use `/admin/users` to search, unlock transfers, or lock users.
+
+The simulator caps `normalTxCount` at `200000`; `includeLaunderingPatterns` adds layering and cycle scenarios. The local PageRank result includes node degree, sent/received volume, and the `CENTRAL_HUB`, `LAYERING_MULE`, `CYCLE_SUSPECT`, or `NORMAL` label.
+
+If another service already uses host port `5432`, start this project's database on `5434` with `docker compose run -d -p 5434:5432 postgres`, then launch the backend with `env SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5434/banking SPRING_DATASOURCE_USERNAME=user SPRING_DATASOURCE_PASSWORD=root ./mvnw spring-boot:run`.
+
 ## 📋 Tính Năng Chính
 
 - **🔐 Xác thực an toàn** - Đăng ký, đăng nhập, khôi phục mật khẩu
